@@ -3,10 +3,10 @@
  * Calculadora CLI em Node.js.
  *
  * Operações suportadas:
- *   add | +       adição
- *   subtract | -  subtração
- *   multiply | x  multiplicação
- *   divide | /    divisão (divisão por zero gera erro)
+ *   add | +                 adição
+ *   subtract | - | −        subtração
+ *   multiply | x | * | ×   multiplicação
+ *   divide | / | ÷          divisão (divisão por zero gera erro)
  *
  * Uso: node src/calculator.js <operação> <número1> <número2>
  * Ex.:  node src/calculator.js add 2 3
@@ -26,9 +26,9 @@ const divide = (a, b) => {
 
 const operations = {
   add, '+': add,
-  subtract, '-': subtract,
-  multiply, x: multiply,
-  divide, '/': divide,
+  subtract, '-': subtract, '−': subtract,
+  multiply, x: multiply, '*': multiply, '×': multiply,
+  divide, '/': divide, '÷': divide,
 };
 
 function main(argv) {
