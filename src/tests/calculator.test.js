@@ -50,3 +50,47 @@ describe('divide', () => {
   it('0 / 0 lança erro', () => assert.throws(() => divide(0, 0), Error));
   it('negativo / 0 lança erro', () => assert.throws(() => divide(-1, 0), Error));
 });
+
+describe('CLI', () => {
+  const { spawnSync } = require('node:child_process');
+  const path = require('node:path');
+  const cli = (...args) =>
+    spawnSync(process.execPath, [path.join(__dirname, '..', 'calculator.js'), ...args], { encoding: 'utf8' });
+
+  const cases = [
+    [['+', '2', '3'], '5'],
+    [['-', '10', '4'], '6'],
+    [['*', '45', '2'], '90'],
+    [['/', '20', '5'], '4'],
+    [['add', '2', '3'], '5'],
+    [['subtract', '10', '4'], '6'],
+    [['multiply', '45', '2'], '90'],
+    [['divide', '20', '5'], '4'],
+    [['×', '45', '2'], '90'],
+    [['÷', '20', '5'], '4'],
+    [['−', '10', '4'], '6'],
+  ];
+  for (const [args, expected] of cases) {
+    it(`${args.join(' ')} => ${expected}`, () => {
+      const r = cli(...args);
+      assert.equal(r.status, 0);
+      assert.equal(r.stdout.trim(), expected);
+    });
+  }
+
+  const failures = [
+    ['divisão por zero', ['divide', '1', '0'], /Divisão por zero/],
+    ['operação inválida', ['pow', '2', '3'], /Operação inválida/],
+    ['número inválido', ['add', 'a', '3'], /Entrada inválida/],
+    ['argumentos faltando', ['add', '2'], /Uso:/],
+    ['argumentos demais', ['add', '1', '2', '3'], /Uso:/],
+    ['string vazia', ['add', '', '3'], /Entrada inválida/],
+  ];
+  for (const [name, args, re] of failures) {
+    it(`erro: ${name}`, () => {
+      const r = cli(...args);
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, re);
+    });
+  }
+});
