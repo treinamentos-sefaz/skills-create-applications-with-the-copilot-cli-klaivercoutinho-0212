@@ -55,4 +55,10 @@ if (require.main === module) {
   }
 }
 
-module.exports = { add, subtract, multiply, divide };
+module.exports = {
+  add, subtract, multiply, divide,
+  addition: add,
+  subtraction: subtract,
+  multiplication: multiply,
+  division: divide,
+};

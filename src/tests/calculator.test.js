@@ -1,6 +1,19 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { add, subtract, multiply, divide } = require('../calculator');
+const {
+  add, subtract, multiply, divide,
+  addition, subtraction, multiplication, division,
+} = require('../calculator');
+
+describe('nomes das operações', () => {
+  it('exporta os nomes esperados com o mesmo comportamento', () => {
+    assert.equal(addition(2, 3), 5);
+    assert.equal(subtraction(10, 4), 6);
+    assert.equal(multiplication(45, 2), 90);
+    assert.equal(division(20, 5), 4);
+    assert.throws(() => division(1, 0), /Divisão por zero/);
+  });
+});
 
 describe('add', () => {
   it('2 + 3 = 5', () => assert.equal(add(2, 3), 5));
