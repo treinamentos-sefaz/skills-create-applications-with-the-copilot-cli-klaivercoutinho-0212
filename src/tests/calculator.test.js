@@ -1,0 +1,52 @@
+const { describe, it } = require('node:test');
+const assert = require('node:assert/strict');
+const { add, subtract, multiply, divide } = require('../calculator');
+
+describe('add', () => {
+  it('2 + 3 = 5', () => assert.equal(add(2, 3), 5));
+  it('números negativos', () => {
+    assert.equal(add(-2, -3), -5);
+    assert.equal(add(-2, 3), 1);
+  });
+  it('zero é elemento neutro', () => assert.equal(add(7, 0), 7));
+  it('decimais', () => assert.ok(Math.abs(add(0.1, 0.2) - 0.3) < Number.EPSILON * 2));
+  it('números grandes', () => assert.equal(add(1e15, 1e15), 2e15));
+});
+
+describe('subtract', () => {
+  it('10 - 4 = 6', () => assert.equal(subtract(10, 4), 6));
+  it('resultado negativo', () => assert.equal(subtract(4, 10), -6));
+  it('subtrair negativo', () => assert.equal(subtract(5, -3), 8));
+  it('subtrair zero e de si mesmo', () => {
+    assert.equal(subtract(9, 0), 9);
+    assert.equal(subtract(9, 9), 0);
+  });
+  it('decimais', () => assert.equal(subtract(5.5, 2.25), 3.25));
+});
+
+describe('multiply', () => {
+  it('45 * 2 = 90', () => assert.equal(multiply(45, 2), 90));
+  it('multiplicar por zero', () => assert.equal(multiply(123, 0), 0));
+  it('multiplicar por um', () => assert.equal(multiply(8, 1), 8));
+  it('sinais', () => {
+    assert.equal(multiply(-4, 3), -12);
+    assert.equal(multiply(-4, -3), 12);
+  });
+  it('decimais', () => assert.equal(multiply(2.5, 4), 10));
+});
+
+describe('divide', () => {
+  it('20 / 5 = 4', () => assert.equal(divide(20, 5), 4));
+  it('resultado decimal', () => assert.equal(divide(7, 2), 3.5));
+  it('sinais', () => {
+    assert.equal(divide(-20, 5), -4);
+    assert.equal(divide(-20, -5), 4);
+  });
+  it('zero dividido por número', () => assert.equal(divide(0, 5), 0));
+  it('divisão por 1', () => assert.equal(divide(9, 1), 9));
+  it('divisão por zero lança erro', () => {
+    assert.throws(() => divide(10, 0), { message: 'Divisão por zero não é permitida.' });
+  });
+  it('0 / 0 lança erro', () => assert.throws(() => divide(0, 0), Error));
+  it('negativo / 0 lança erro', () => assert.throws(() => divide(-1, 0), Error));
+});
