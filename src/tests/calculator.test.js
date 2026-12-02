@@ -69,6 +69,9 @@ describe('modulo', () => {
   it('divisão exata', () => assert.equal(modulo(10, 5), 0));
   it('dividendo negativo mantém o sinal', () => assert.equal(modulo(-7, 3), -1));
   it('decimais', () => assert.equal(modulo(5.5, 2), 1.5));
+  it('5 % 2 = 1', () => assert.equal(modulo(5, 2), 1));
+  it('divisor negativo', () => assert.equal(modulo(7, -3), 1));
+  it('zero como dividendo', () => assert.equal(modulo(0, 5), 0));
   it('módulo por zero lança erro', () => {
     assert.throws(() => modulo(5, 0), { message: 'Módulo por zero não é permitido.' });
   });
@@ -76,6 +79,10 @@ describe('modulo', () => {
 
 describe('power', () => {
   it('2 ^ 3 = 8', () => assert.equal(power(2, 3), 8));
+  it('0 ^ 0 = 1', () => assert.equal(power(0, 0), 1));
+  it('base zero', () => assert.equal(power(0, 5), 0));
+  it('base negativa com expoente par', () => assert.equal(power(-2, 2), 4));
+  it('expoente 1', () => assert.equal(power(7, 1), 7));
   it('expoente zero', () => assert.equal(power(5, 0), 1));
   it('expoente negativo', () => assert.equal(power(2, -2), 0.25));
   it('expoente fracionário', () => assert.equal(power(9, 0.5), 3));
@@ -84,6 +91,10 @@ describe('power', () => {
 
 describe('squareRoot', () => {
   it('raiz de 16 = 4', () => assert.equal(squareRoot(16), 4));
+  it('raiz de 1 = 1', () => assert.equal(squareRoot(1), 1));
+  it('raiz de decimal', () => assert.equal(squareRoot(0.25), 0.5));
+  it('raiz de número grande', () => assert.equal(squareRoot(1e16), 1e8));
+  it('raiz de -1 lança erro', () => assert.throws(() => squareRoot(-1), Error));
   it('raiz de 0 = 0', () => assert.equal(squareRoot(0), 0));
   it('raiz não exata', () => assert.equal(squareRoot(2), Math.SQRT2));
   it('número negativo lança erro', () => {
@@ -109,6 +120,8 @@ describe('CLI', () => {
     [['×', '45', '2'], '90'],
     [['÷', '20', '5'], '4'],
     [['−', '10', '4'], '6'],
+    [['%', '5', '2'], '1'],
+    [['√', '16'], '4'],
     [['%', '10', '3'], '1'],
     [['modulo', '10', '3'], '1'],
     [['^', '2', '10'], '1024'],
@@ -132,6 +145,7 @@ describe('CLI', () => {
     ['módulo por zero', ['modulo', '5', '0'], /Módulo por zero/],
     ['raiz de negativo', ['sqrt', '-4'], /negativo/],
     ['sqrt com dois argumentos', ['sqrt', '4', '2'], /Uso:/],
+    ['√ de negativo', ['√', '-1'], /negativo/],
     ['string vazia', ['add', '', '3'], /Entrada inválida/],
   ];
   for (const [name, args, re] of failures) {

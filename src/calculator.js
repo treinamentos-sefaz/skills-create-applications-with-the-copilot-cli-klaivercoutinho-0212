@@ -9,7 +9,7 @@
  *   divide | / | ÷          divisão (divisão por zero gera erro)
  *   modulo | %              resto da divisão (módulo por zero gera erro)
  *   power | ^               potenciação (base elevada ao expoente)
- *   sqrt                    raiz quadrada (um único número; negativo gera erro)
+ *   sqrt | √                raiz quadrada (um único número; negativo gera erro)
  *
  * Uso: node src/calculator.js <operação> <número1> [número2]
  * Ex.:  node src/calculator.js add 2 3
@@ -48,11 +48,11 @@ const operations = {
   divide, '/': divide, '÷': divide,
   modulo, '%': modulo,
   power, '^': power,
-  sqrt: squareRoot,
+  sqrt: squareRoot, '√': squareRoot,
 };
 
 // Operações que recebem apenas um número
-const unary = new Set(['sqrt']);
+const unary = new Set(['sqrt', '√']);
 
 function main(argv) {
   const [op, rawA, rawB] = argv;
