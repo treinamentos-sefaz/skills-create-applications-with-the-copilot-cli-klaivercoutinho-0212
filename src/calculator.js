@@ -7,9 +7,13 @@
  *   subtract | - | −        subtração
  *   multiply | x | * | ×   multiplicação
  *   divide | / | ÷          divisão (divisão por zero gera erro)
+ *   modulo | %              resto da divisão (módulo por zero gera erro)
+ *   power | ^               potenciação (base elevada ao expoente)
+ *   sqrt                    raiz quadrada (um único número; negativo gera erro)
  *
- * Uso: node src/calculator.js <operação> <número1> <número2>
+ * Uso: node src/calculator.js <operação> <número1> [número2]
  * Ex.:  node src/calculator.js add 2 3
+ *       node src/calculator.js sqrt 16
  */
 
 // Adição
@@ -24,26 +28,50 @@ const divide = (a, b) => {
   return a / b;
 };
 
+// Módulo (resto da divisão)
+const modulo = (a, b) => {
+  if (b === 0) throw new Error('Módulo por zero não é permitido.');
+  return a % b;
+};
+// Potenciação
+const power = (base, exponent) => base ** exponent;
+// Raiz quadrada
+const squareRoot = (n) => {
+  if (n < 0) throw new Error('Raiz quadrada de número negativo não é permitida.');
+  return Math.sqrt(n);
+};
+
 const operations = {
   add, '+': add,
   subtract, '-': subtract, '−': subtract,
   multiply, x: multiply, '*': multiply, '×': multiply,
   divide, '/': divide, '÷': divide,
+  modulo, '%': modulo,
+  power, '^': power,
+  sqrt: squareRoot,
 };
+
+// Operações que recebem apenas um número
+const unary = new Set(['sqrt']);
 
 function main(argv) {
   const [op, rawA, rawB] = argv;
-  const usage = 'Uso: node src/calculator.js <add|subtract|multiply|divide> <n1> <n2>';
+  const usage = 'Uso: node src/calculator.js <add|subtract|multiply|divide|modulo|power> <n1> <n2>\n' +
+    '     node src/calculator.js sqrt <n>';
 
-  if (argv.length !== 3) throw new Error(usage);
-  if (!Object.hasOwn(operations, op)) throw new Error(`Operação inválida: "${op}".\n${usage}`);
-
-  const a = Number(rawA);
-  const b = Number(rawB);
-  if (rawA.trim() === '' || rawB.trim() === '' || !Number.isFinite(a) || !Number.isFinite(b)) {
-    throw new Error('Entrada inválida: informe dois números válidos.');
+  if (!Object.hasOwn(operations, op)) {
+    throw new Error(argv.length === 0 ? usage : `Operação inválida: "${op}".\n${usage}`);
   }
-  return operations[op](a, b);
+
+  const isUnary = unary.has(op);
+  if (argv.length !== (isUnary ? 2 : 3)) throw new Error(usage);
+
+  const raw = isUnary ? [rawA] : [rawA, rawB];
+  const nums = raw.map(Number);
+  if (raw.some((r) => r.trim() === '') || !nums.every(Number.isFinite)) {
+    throw new Error(`Entrada inválida: informe ${isUnary ? 'um número válido' : 'dois números válidos'}.`);
+  }
+  return operations[op](...nums);
 }
 
 if (require.main === module) {
@@ -56,7 +84,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  add, subtract, multiply, divide,
+  add, subtract, multiply, divide, modulo, power, squareRoot,
   addition: add,
   subtraction: subtract,
   multiplication: multiply,

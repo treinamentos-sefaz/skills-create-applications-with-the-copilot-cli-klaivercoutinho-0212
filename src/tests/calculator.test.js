@@ -1,7 +1,7 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  add, subtract, multiply, divide,
+  add, subtract, multiply, divide, modulo, power, squareRoot,
   addition, subtraction, multiplication, division,
 } = require('../calculator');
 
@@ -64,6 +64,33 @@ describe('divide', () => {
   it('negativo / 0 lança erro', () => assert.throws(() => divide(-1, 0), Error));
 });
 
+describe('modulo', () => {
+  it('10 % 3 = 1', () => assert.equal(modulo(10, 3), 1));
+  it('divisão exata', () => assert.equal(modulo(10, 5), 0));
+  it('dividendo negativo mantém o sinal', () => assert.equal(modulo(-7, 3), -1));
+  it('decimais', () => assert.equal(modulo(5.5, 2), 1.5));
+  it('módulo por zero lança erro', () => {
+    assert.throws(() => modulo(5, 0), { message: 'Módulo por zero não é permitido.' });
+  });
+});
+
+describe('power', () => {
+  it('2 ^ 3 = 8', () => assert.equal(power(2, 3), 8));
+  it('expoente zero', () => assert.equal(power(5, 0), 1));
+  it('expoente negativo', () => assert.equal(power(2, -2), 0.25));
+  it('expoente fracionário', () => assert.equal(power(9, 0.5), 3));
+  it('base negativa', () => assert.equal(power(-2, 3), -8));
+});
+
+describe('squareRoot', () => {
+  it('raiz de 16 = 4', () => assert.equal(squareRoot(16), 4));
+  it('raiz de 0 = 0', () => assert.equal(squareRoot(0), 0));
+  it('raiz não exata', () => assert.equal(squareRoot(2), Math.SQRT2));
+  it('número negativo lança erro', () => {
+    assert.throws(() => squareRoot(-4), { message: 'Raiz quadrada de número negativo não é permitida.' });
+  });
+});
+
 describe('CLI', () => {
   const { spawnSync } = require('node:child_process');
   const path = require('node:path');
@@ -82,6 +109,11 @@ describe('CLI', () => {
     [['×', '45', '2'], '90'],
     [['÷', '20', '5'], '4'],
     [['−', '10', '4'], '6'],
+    [['%', '10', '3'], '1'],
+    [['modulo', '10', '3'], '1'],
+    [['^', '2', '10'], '1024'],
+    [['power', '2', '3'], '8'],
+    [['sqrt', '16'], '4'],
   ];
   for (const [args, expected] of cases) {
     it(`${args.join(' ')} => ${expected}`, () => {
@@ -97,6 +129,9 @@ describe('CLI', () => {
     ['número inválido', ['add', 'a', '3'], /Entrada inválida/],
     ['argumentos faltando', ['add', '2'], /Uso:/],
     ['argumentos demais', ['add', '1', '2', '3'], /Uso:/],
+    ['módulo por zero', ['modulo', '5', '0'], /Módulo por zero/],
+    ['raiz de negativo', ['sqrt', '-4'], /negativo/],
+    ['sqrt com dois argumentos', ['sqrt', '4', '2'], /Uso:/],
     ['string vazia', ['add', '', '3'], /Entrada inválida/],
   ];
   for (const [name, args, re] of failures) {
